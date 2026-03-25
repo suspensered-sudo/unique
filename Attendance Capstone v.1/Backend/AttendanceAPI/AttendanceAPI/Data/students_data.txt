@@ -1,0 +1,1 @@
+STU001|Student|johnfrancisprimon1@gmail.com|2513190|Engineering|2nd Year|555-1234|2025-01-01|true|2026-03-25 01:12:21

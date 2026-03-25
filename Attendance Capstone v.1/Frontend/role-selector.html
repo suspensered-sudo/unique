@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Role - Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .role-selector-container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .role-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        .role-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .role-header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 3px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .role-card.teacher:hover {
+            border-color: #ff6b6b;
+            background: linear-gradient(135deg, #fff 0%, #ffe0e0 100%);
+        }
+
+        .role-card.student:hover {
+            border-color: #51cf66;
+            background: linear-gradient(135deg, #fff 0%, #e7f5ea 100%);
+        }
+
+        .role-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: inline-flex;
+            width: 100px;
+            height: 100px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 30px;
+        }
+
+        .role-card.teacher .role-icon {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+        }
+
+        .role-card.student .role-icon {
+            background: linear-gradient(135deg, #51cf66, #69db7c);
+            color: white;
+        }
+
+        .role-card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .role-card p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .role-features {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-features ul {
+            list-style: none;
+        }
+
+        .role-features li {
+            padding: 8px 0;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .role-features li:before {
+            content: "✓ ";
+            color: #51cf66;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .role-card.teacher .role-features li:before {
+            color: #ff6b6b;
+        }
+
+        .role-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .role-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .role-btn:active {
+            transform: scale(0.98);
+        }
+
+        .logout-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .logout-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95em;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .logout-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #51cf66;
+        }
+
+        .toast.error {
+            background: #ff6b6b;
+        }
+
+        /* Student ID Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        .modal-box h2 { font-size: 1.6em; color: #333; margin-bottom: 10px; }
+        .modal-box p  { color: #666; margin-bottom: 25px; font-size: 0.95em; }
+        .modal-box input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .modal-box input:focus { border-color: #51cf66; }
+        .modal-box .btn-row { display: flex; gap: 12px; }
+        .modal-box .btn-continue {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #51cf66, #37b24d);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modal-box .btn-continue:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(81,207,102,0.4); }
+        .modal-box .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background: #f1f3f5;
+            color: #555;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .modal-error { color: #ff6b6b; font-size: 0.88em; margin-top: -12px; margin-bottom: 14px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="role-selector-container">
+        <div class="role-header">
+            <h1>Welcome Back! 👋</h1>
+            <p>Select your role to continue</p>
+        </div>
+
+        <div class="role-cards">
+            <!-- Teacher Card -->
+            <div class="role-card teacher" onclick="selectRole('teacher')">
+                <div class="role-icon">
+                    <i class="fas fa-chalkboard-user"></i>
+                </div>
+                <h2>Teacher</h2>
+                <p>Manage attendance, students, and view comprehensive reports</p>
+                <div class="role-features">
+                    <ul>
+                        <li>Manage students</li>
+                        <li>Mark attendance</li>
+                        <li>View reports</li>
+                        <li>Settings & management</li>
+                    </ul>
+                </div>
+                <button class="role-btn">Continue as Teacher</button>
+            </div>
+
+            <!-- Student Card -->
+            <div class="role-card student" onclick="selectRole('student')">
+                <div class="role-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2>Student</h2>
+                <p>View your attendance, schedule, and performance analytics</p>
+                <div class="role-features">
+                    <ul>
+                        <li>Weekly attendance</li>
+                        <li>Today's classes</li>
+                        <li>Performance stats</li>
+                        <li>Profile management</li>
+                    </ul>
+                </div>
+                <button class="role-btn">Continue as Student</button>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <a href="pin-auth.html" class="logout-link" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Use Different PIN
+            </a>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        function selectRole(role) {
+            if (role === 'student') {
+                // FIX: Collect student ID before navigating to dashboard
+                document.getElementById('studentIdModal').classList.add('show');
+                setTimeout(() => document.getElementById('studentIdInput').focus(), 100);
+                return;
+            }
+            sessionStorage.setItem('userRole', role);
+            showToast('Logging in as teacher...', 'success');
+            setTimeout(() => { window.location.href = 'teacher-dashboard.html'; }, 1000);
+        }
+
+        function confirmStudentId() {
+            const input = document.getElementById('studentIdInput');
+            const error = document.getElementById('modalError');
+            const id = input.value.trim();
+            if (!id) {
+                error.style.display = 'block';
+                input.focus();
+                return;
+            }
+            error.style.display = 'none';
+            // Save student ID in both storages so dashboard can read it
+            localStorage.setItem('studentId', id);
+            sessionStorage.setItem('studentId', id);
+            sessionStorage.setItem('userRole', 'student');
+            showToast('Logging in as student...', 'success');
+            setTimeout(() => { window.location.href = 'student-dashboard.html'; }, 800);
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentIdModal').classList.remove('show');
+            document.getElementById('studentIdInput').value = '';
+            document.getElementById('modalError').style.display = 'none';
+        }
+
+        // Allow pressing Enter in the input to confirm
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('studentIdInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') confirmStudentId();
+                if (e.key === 'Escape') closeStudentModal();
+            });
+        });
+
+        function logout() {
+            sessionStorage.removeItem('pinAuthenticated');
+            sessionStorage.removeItem('userRole');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Check if authenticated
+        window.addEventListener('load', () => {
+            if (!sessionStorage.getItem('pinAuthenticated')) {
+                window.location.href = 'pin-auth.html';
+            }
+        });
+    </script>
+
+    <!-- Student ID Modal -->
+    <div class="modal-overlay" id="studentIdModal">
+        <div class="modal-box">
+            <div style="font-size:3em; margin-bottom:15px;">🎓</div>
+            <h2>Enter Your Student ID</h2>
+            <p>Please enter your Student ID to continue to the dashboard.</p>
+            <input type="text" id="studentIdInput" placeholder="e.g. 2513190" maxlength="20" autofocus />
+            <div class="modal-error" id="modalError">Please enter a valid Student ID.</div>
+            <div class="btn-row">
+                <button class="btn-cancel" onclick="closeStudentModal()">Cancel</button>
+                <button class="btn-continue" onclick="confirmStudentId()">Continue →</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
